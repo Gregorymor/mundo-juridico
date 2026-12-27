@@ -3,6 +3,7 @@ begin;
 create table public.mj_contacto_web (
  id integer primary key check (id = 1),
  correo text not null check (length(correo) <= 254 and correo ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'),
+ correo_citas text not null default '' check (correo_citas = '' or (length(correo_citas) <= 254 and correo_citas ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$')),
  correo_confirmado boolean not null default false,
  facebook text not null default '',
  instagram text not null default '',
@@ -22,7 +23,7 @@ create table public.mj_contacto_web (
 alter table public.mj_contacto_web enable row level security;
 revoke all on public.mj_contacto_web from public, anon, authenticated;
 grant select on public.mj_contacto_web to anon, authenticated;
-grant update (correo, correo_confirmado, facebook, instagram, whatsapp, linkedin, tiktok, youtube, x) on public.mj_contacto_web to authenticated;
+grant update (correo, correo_citas, correo_confirmado, facebook, instagram, whatsapp, linkedin, tiktok, youtube, x) on public.mj_contacto_web to authenticated;
 create policy mj_contacto_lectura on public.mj_contacto_web for select to anon, authenticated using (id=1);
 create policy mj_contacto_admin on public.mj_contacto_web for update to authenticated
  using (id=1 and (select auth.jwt())->'app_metadata'->>'app_role' = 'admin')
