@@ -15,7 +15,7 @@ with sync_playwright() as pw:
                     r.fulfill(path='mundo-juridico-guayaquil.jpg')
                 else: r.abort()
             p.route('**/*',mock)
-            if width==360:p.add_init_script("navigator.share=async data=>window.lastShare=data")
+            if width==360:p.add_init_script("navigator.canShare=d=>d.files[0].type==='image/jpeg';navigator.share=async data=>window.lastShare=data")
             p.goto('https://mundo-juridico.com/?ref=privado#contacto')
             p.click('#compartir')
             d=p.locator('#mj-share')
@@ -24,15 +24,18 @@ with sync_playwright() as pw:
             assert d.evaluate('e=>e.scrollWidth<=e.clientWidth')
             for selector in ['wa','tg','mail','li','fb']:
                 url=unquote(d.locator('.mj-'+selector).get_attribute('href'))
-                assert 'https://mundo-juridico.com/' in url and 'privado' not in url
+                assert 'https://mundo-juridico.com/?compartir=guayaquil' in url and 'privado' not in url
                 if selector=='mail': assert 'subject=Mundo Jurídico' in url and 'body=¿Tienes' in url
             if width==360:
+                d.locator('.mj-photo').click()
+                assert p.evaluate('lastShare.files[0].size')==Path('mundo-juridico-guayaquil.jpg').stat().st_size
+                assert 'compartir=guayaquil' in p.evaluate('lastShare.text')
                 d.locator('.mj-more').click()
-                assert p.evaluate('lastShare.url')=='https://mundo-juridico.com/'
+                assert p.evaluate('lastShare.url')=='https://mundo-juridico.com/?compartir=guayaquil'
                 p.screenshot(path='/tmp/mj-mobile.png')
             d.locator('.mj-copy').click()
             p.get_by_text('Enlace copiado.',exact=True).wait_for()
-            assert p.evaluate('navigator.clipboard.readText()')=='https://mundo-juridico.com/'
+            assert p.evaluate('navigator.clipboard.readText()')=='https://mundo-juridico.com/?compartir=guayaquil'
             p.keyboard.press('Escape')
             assert not d.is_visible()
             print(path,width,'OK')

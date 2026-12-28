@@ -27,7 +27,13 @@ META = f"""<title>{TITLE}</title>
 <meta name="twitter:image:alt" content="{ALT}">
 """
 OLD = '<title>Mundo Jurídico | Guayaquil</title><meta name="description" content="Asesoría y soluciones legales en Guayaquil, Ecuador">'
+DEPLOYED="620c5a74fa73b7e1e023873078dba080061b1deeee3e1251869ee3e6123d352e"
 def patch(html):
+    if hashlib.sha256(html.encode()).hexdigest()==DEPLOYED:
+        start=html.index("(() => {\n  const origin = ")
+        end=html.index("\n})();",start)+6
+        script=(Path(__file__).resolve().parents[1]/"compartir.js").read_text()
+        return html[:start]+script.rstrip()+html[end:]
     unsafe = "location.href.split('#')[0]"
     if html.count(OLD)!=1 or html.count(unsafe)!=2 or 'og:image' in html:
         raise SystemExit("HTML diferente o ya actualizado. No se aplicaron cambios.")
@@ -40,10 +46,10 @@ def locate():
     matches = set()
     for root in ('/var/www','/srv','/opt','/home','/usr/share/nginx/html','/root'):
         for folder,dirs,files in os.walk(root):
-            dirs[:]=[d for d in dirs if not d.startswith('.') and d not in ('node_modules','backups','vendor','postgres','data','cache')]
+            dirs[:]=[d for d in dirs if not d.startswith(('.', 'respaldo-mundo-')) and d not in ('node_modules','backups','vendor','postgres','data','cache')]
             if 'index.html' not in files: continue
             f=Path(folder)/'index.html'
-            if f.is_file() and not f.is_symlink() and f.stat().st_size<500000 and hashlib.sha256(f.read_bytes()).hexdigest()=='b5d89448fedd3d8dbc52ad8826dfb61e8370b74cd152b9a15e6d06b941eeb645':
+            if f.is_file() and not f.is_symlink() and f.stat().st_size<500000 and hashlib.sha256(f.read_bytes()).hexdigest() in (DEPLOYED,'b5d89448fedd3d8dbc52ad8826dfb61e8370b74cd152b9a15e6d06b941eeb645'):
                 matches.add(f)
     if len(matches)!=1:
         raise SystemExit(f'Se encontraron {len(matches)} copias exactas. No se modificó nada. '+str(matches))
