@@ -31,9 +31,10 @@ def patch(html):
     unsafe = "location.href.split('#')[0]"
     if html.count(OLD)!=1 or html.count(unsafe)!=2 or 'og:image' in html:
         raise SystemExit("HTML diferente o ya actualizado. No se aplicaron cambios.")
-    return html.replace(OLD,META).replace(unsafe,repr(BASE)).replace(
-        "catch(e){document.getElementById('estado').textContent='Puedes copiar el enlace desde la barra de direcciones.';",
-        "catch(e){if(e.name!=='AbortError')document.getElementById('estado').textContent='Comparte este enlace: https://mundo-juridico.com/';")
+    start=html.index("document.getElementById('compartir').addEventListener")
+    end=html.index("}});",start)+4
+    script=(Path(__file__).resolve().parents[1]/"compartir.js").read_text()
+    return (html[:start]+script+html[end:]).replace(OLD,META)
 
 def locate():
     matches = set()
