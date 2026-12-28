@@ -24,16 +24,29 @@ with sync_playwright() as pw:
             assert d.evaluate('e=>e.scrollWidth<=e.clientWidth')
             for selector in ['wa','tg','mail','li','fb']:
                 url=unquote(d.locator('.mj-'+selector).get_attribute('href'))
-                assert 'https://mundo-juridico.com/?compartir=guayaquil' in url and 'privado' not in url
+                assert 'https://mundo-juridico.com/' in url and 'privado' not in url
                 if selector in ('wa','tg'): assert url.count('https://mundo-juridico.com/')==1 and 'Mundo Jurídico' not in url and '&text=' not in url
-                if selector=='mail': assert 'subject=Mundo Jurídico' in url and 'body=¿Tienes' in url
+                if selector=='mail': assert 'subject=Mundo Jurídico' in url and 'body=¿Necesitas' in url
             if width==360:
-                d.locator('.mj-photo').click()
+                d.locator('.mj-photo:not(.mj-send-file)').click()
                 assert p.evaluate('lastShare.files[0].size')==Path('mundo-juridico-guayaquil.jpg').stat().st_size
                 assert 'compartir=guayaquil' in p.evaluate('lastShare.text')
-                d.locator('.mj-more').click()
+                d.locator('.mj-more:not(.mj-rich)').click()
                 assert p.evaluate('lastShare.url')=='https://mundo-juridico.com/?compartir=guayaquil'
                 p.screenshot(path='/tmp/mj-mobile.png')
+            d.locator('.mj-open-mail').click()
+            assert d.locator('.mj-card img').is_visible()
+            assert d.locator('.mj-card').get_by_text('Solicitar una cita').get_attribute('href').endswith('/#consultas')
+            assert d.evaluate('e=>e.scrollWidth<=e.clientWidth')
+            if width==360:
+                d.locator('.mj-send-file').click()
+                assert p.evaluate("lastShare.files[0].type==='image/jpeg' && lastShare.text.includes('#consultas')")
+                d.locator('.mj-card').screenshot(path='/tmp/mail-mj.png')
+            d.locator('.mj-rich').click()
+            p.get_by_text('Pega la tarjeta',exact=False).wait_for()
+            result=p.evaluate("async()=>await (await (await navigator.clipboard.read())[0].getType('text/html')).text()")
+            assert 'mundo-juridico-guayaquil.jpg' in result and '/#consultas' in result
+            d.locator('.mj-back').click()
             d.locator('.mj-copy').click()
             p.get_by_text('Enlace copiado.',exact=True).wait_for()
             assert p.evaluate('navigator.clipboard.readText()')=='https://mundo-juridico.com/?compartir=guayaquil'

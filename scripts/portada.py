@@ -28,8 +28,9 @@ META = f"""<title>{TITLE}</title>
 """
 OLD = '<title>Mundo Jurídico | Guayaquil</title><meta name="description" content="Asesoría y soluciones legales en Guayaquil, Ecuador">'
 DEPLOYED="620c5a74fa73b7e1e023873078dba080061b1deeee3e1251869ee3e6123d352e"
+V2="932da8d6492b15a7654eca82c90185db2a9dede4df1e8c9b5e213e43b411ae48"
 def patch(html):
-    if hashlib.sha256(html.encode()).hexdigest()==DEPLOYED:
+    if hashlib.sha256(html.encode()).hexdigest() in (DEPLOYED,V2):
         start=html.index("(() => {\n  const origin = ")
         end=html.index("\n})();",start)+6
         script=(Path(__file__).resolve().parents[1]/"compartir.js").read_text()
@@ -49,7 +50,7 @@ def locate():
             dirs[:]=[d for d in dirs if not d.startswith(('.', 'respaldo-mundo-')) and d not in ('node_modules','backups','vendor','postgres','data','cache')]
             if 'index.html' not in files: continue
             f=Path(folder)/'index.html'
-            if f.is_file() and not f.is_symlink() and f.stat().st_size<500000 and hashlib.sha256(f.read_bytes()).hexdigest() in (DEPLOYED,'b5d89448fedd3d8dbc52ad8826dfb61e8370b74cd152b9a15e6d06b941eeb645'):
+            if f.is_file() and not f.is_symlink() and f.stat().st_size<500000 and hashlib.sha256(f.read_bytes()).hexdigest() in (DEPLOYED,V2,'b5d89448fedd3d8dbc52ad8826dfb61e8370b74cd152b9a15e6d06b941eeb645'):
                 matches.add(f)
     if len(matches)!=1:
         raise SystemExit(f'Se encontraron {len(matches)} copias exactas. No se modificó nada. '+str(matches))
