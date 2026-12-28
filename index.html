@@ -67,7 +67,7 @@
   const status = get('[role=status]');
   get('.mj-message').textContent = message;
   get('.mj-wa').href = 'https://wa.me/?text=' + encode(origin);
-  get('.mj-tg').href = 'https://t.me/share/url?url='+encode(origin)+'&text='+encode(message);
+  get('.mj-tg').href = 'https://t.me/share/url?url='+encode(origin);
   get('.mj-mail').href = 'mailto:?subject='+encode(title)+'&body='+encode(text+'\r\n\r\n'+origin);
   get('.mj-fb').href = 'https://www.facebook.com/sharer/sharer.php?u='+encode(origin);
   get('.mj-li').href = 'https://www.linkedin.com/sharing/share-offsite/?url='+encode(origin);

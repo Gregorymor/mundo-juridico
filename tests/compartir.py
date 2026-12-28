@@ -25,6 +25,7 @@ with sync_playwright() as pw:
             for selector in ['wa','tg','mail','li','fb']:
                 url=unquote(d.locator('.mj-'+selector).get_attribute('href'))
                 assert 'https://mundo-juridico.com/?compartir=guayaquil' in url and 'privado' not in url
+                if selector in ('wa','tg'): assert url.count('https://mundo-juridico.com/')==1 and 'Mundo Jurídico' not in url and '&text=' not in url
                 if selector=='mail': assert 'subject=Mundo Jurídico' in url and 'body=¿Tienes' in url
             if width==360:
                 d.locator('.mj-photo').click()
